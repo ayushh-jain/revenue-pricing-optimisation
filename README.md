@@ -96,8 +96,8 @@ Python 3.12, pandas and NumPy for data preparation, SciPy for estimation, Matplo
 Use Python 3.12. If you already downloaded the ZIP, open a terminal in the extracted project folder and start at the virtual environment step. The bundled data allows offline analysis after dependency installation.
 
 ```bash
-git clone https://github.com/ayushh-jain/grocery-choice-model.git
-cd grocery-choice-model
+git clone https://github.com/ayushh-jain/revenue-pricing-optimisation.git
+cd revenue-pricing-optimisation
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
