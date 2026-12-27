@@ -4,7 +4,7 @@
 
 A 5% Yoplait discount raises the brand’s modelled sales value by **7.62%** while reducing sales value across the four brands by **0.79%** at fixed purchase volume. This analysis uses 2,412 US grocery purchases to explore why a promotion can help a brand while costing the retailer revenue.
 
-[Dashboard preview](#dashboard) · [Pricing scenarios](results/scenarios.csv) · [Running the analysis](#running-the-analysis)
+[Power BI report](PricingScenarios.pbit) · [SQL reporting views](report.sql) · [Pricing scenarios](results/scenarios.csv) · [Running the analysis](#running-the-analysis)
 
 ![Modelled changes in brand and category sales value for four single-brand discounts](results/pricing.png)
 
@@ -65,19 +65,15 @@ After evaluation, the model is refitted on all purchases. Each scenario changes 
 
 Elasticity is the local percentage response of total predicted brand volume to a 1% proportional price increase. For each brand, average β_price × price × (1 − probability) across occasions using predicted choice probabilities as weights. For larger changes the script recomputes each probability directly.
 
-## Dashboard
+## Power BI report
 
-Open [dashboard.html](dashboard.html) on GitHub, choose **Download raw file** and open the saved file in a browser. It works offline with no installation. Use the full-screen button and the left and right arrow keys to switch views. Export CSV saves the current view's underlying numbers, including all five price points for the selected brand in the simulator.
+Download [PricingScenarios.pbit](PricingScenarios.pbit) using **Download raw file** and open it in Power BI Desktop on Windows. Load the report, then save a local copy as a PBIX. The template includes the query definitions and a snapshot of the SQL results. No database credentials are needed.
 
-![Dashboard overview with observed brand shares and modelled price sensitivity](results/overview.png)
+1. **Brand choice** compares observed and held-out shares across 2,412 purchases. The elasticity chart shows how the model responds to a small price change at observed prices.
+2. **Price scenarios** covers five price shifts per brand. Choose one brand and a shift in percent. The cards default to Yoplait at −5% with cleared filters. Clear the shift to compare all five points on the curves. The table gives the individual scenarios. Advertising, rival prices and purchase volume stay fixed.
+3. **Validation** pairs the multinomial model with the training-share baseline for each held-out household group. The cards use the pooled results. The five folds and pooled row overlap, so their purchase counts must never be added together.
 
-### Explore the results
-
-1. [Overview](results/overview.png) · Dannon leads by observed purchases. Yoplait has the largest estimated percentage response to a price change. A brand's size alone is a poor guide to its price sensitivity.
-2. [Price simulator](results/simulator.png) · Select Yoplait and −5%. Its predicted share gains 4.07 percentage points, partly at Dannon's expense. Check the 0% baseline, then compare the effect of the same discount on Dannon. Each simulation changes one brand's prices while holding advertising and competing prices fixed.
-3. [Model checks](results/validation.png) · The model improves log loss across all five held-out groups and correctly predicts half the purchases. Without a no-purchase option, the model cannot measure new demand.
-
-The three linked images are 16:9 snapshots ready for presentations. The simulator shows five tested points per brand. Lines connect these points for readability. The break-even percentage uses 100 × (100 / category sales index − 1), assuming the new average sales value per purchase holds.
+For the Yoplait discount, check a **4.07 percentage point** gain in predicted share, **7.62%** growth in brand sales value and a **0.79%** decline in category value. The break-even volume change is 100 × (100 / category sales index − 1) percent. It assumes the scenario's average sales value per purchase holds as volume changes.
 
 ## Business Recommendations
 
@@ -89,7 +85,7 @@ The model assumes a common response to price and proportional switching among un
 
 ## Technology Stack
 
-Python 3.12, pandas and NumPy for data preparation, SciPy for estimation, Matplotlib for the comparison chart, and HTML, CSS and JavaScript for the offline dashboard.
+Python 3.12, pandas and NumPy for data preparation, SciPy for estimation, Matplotlib for the comparison chart, SQLite for scenario and holdout comparisons, and Power BI for reporting.
 
 ## Running the Analysis
 
@@ -104,10 +100,12 @@ python -m pip install -r requirements.txt
 python model.py
 python -m unittest -v
 python chart.py
-python dashboard.py
+python build_report.py --check
 ```
 
-The last command bundles the model outputs into a standalone dashboard using [template.html](template.html). The PNG snapshots capture this release and can be refreshed by taking full-screen screenshots of each view at a 16:9 resolution.
+[build_report.py](build_report.py) loads the analytical CSVs into SQLite, runs [report.sql](report.sql) and packages the results in Power Query. Desktop refresh reloads this snapshot. To update the report after changing the analysis, install [pbi-tools Core 1.2.0](https://pbi.tools/) and run `python build_report.py` with `pbi-tools.core` on PATH or specify its path with `--compiler`.
+
+`python build_report.py --check` compares the template data with the SQL views and checks the page order, layout bounds and visual field references. These checks run without Power BI Desktop. Rendering and DAX results still need verification in Desktop.
 
 On Windows PowerShell, replace the `source` command with `.\.venv\Scripts\Activate.ps1`. Optionally run `python prepare.py` to download the original wide panel, verify its SHA-256 checksum and rebuild the long CSV.
 
