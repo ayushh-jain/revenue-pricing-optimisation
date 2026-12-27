@@ -52,16 +52,32 @@ Log loss improved by 6.22% and was lower in all five folds. The most common trai
 
 ## Key Findings
 
-Dannon accounts for 40.22% of purchases. Yoplait has the largest estimated response to a price rise. Its predicted share increases from 33.91% to 37.98% under a 5% discount.
+### Predicted purchase shares after a 5% price cut
 
-After evaluation, the model is refitted on all purchases. Each scenario changes one brand's price across the panel and holds the other prices and advertising fixed. Indices compare total expected price multiplied by choice probability against the unchanged case (100), assuming one unit per purchase.
+**Read across each row.** Only the named brand cuts its price by 5%. The other three prices, advertising and total purchase volume stay fixed. Bold values show the discounted brand’s share in each separate scenario.
 
-| Brand | Purchases | Share | Own-price elasticity | Share after 5% cut |
-|---|---:|---:|---:|---:|
-| Dannon | 970 | 40.22% | −1.66 | 43.60% |
-| Yoplait | 818 | 33.91% | −2.32 | 37.98% |
-| Weight Watchers | 553 | 22.93% | −2.15 | 25.49% |
-| Hiland | 71 | 2.94% | −1.77 | 3.22% |
+| Brand cutting its price | Dannon | Yoplait | Weight Watchers | Hiland | Total |
+|---|---:|---:|---:|---:|---:|
+| None (baseline) | 40.22% | 33.91% | 22.93% | 2.94% | 100.00% |
+| Dannon | **43.60%** | 32.10% | 21.54% | 2.76% | 100.00% |
+| Yoplait | 37.78% | **37.98%** | 21.48% | 2.76% | 100.00% |
+| Weight Watchers | 38.84% | 32.84% | **25.49%** | 2.84% | 100.00% |
+| Hiland | 40.10% | 33.82% | 22.86% | **3.22%** | 100.00% |
+
+Each row totals 100% before rounding. The displayed shares in the Weight Watchers row add to 100.01% because each value is rounded separately.
+
+When Yoplait alone cuts its price, its predicted share rises from 33.91% to 37.98%. Dannon loses the most share, falling from 40.22% to 37.78%.
+
+[Full scenario results](results/scenarios.csv) include the predicted shares of all four brands for each price change. The model uses all 2,412 purchases after validation. Sales indices compare expected sales value (price × choice probability, summed across purchases) with the unchanged case (100), assuming one unit per purchase.
+
+### Observed purchases and price sensitivity
+
+| Brand | Purchases | Observed share | Own-price elasticity |
+|---|---:|---:|---:|
+| Dannon | 970 | 40.22% | −1.66 |
+| Yoplait | 818 | 33.91% | −2.32 |
+| Weight Watchers | 553 | 22.93% | −2.15 |
+| Hiland | 71 | 2.94% | −1.77 |
 
 Elasticity is the local percentage response of total predicted brand volume to a 1% proportional price increase. For each brand, average β_price × price × (1 − probability) across occasions using predicted choice probabilities as weights. For larger changes the script recomputes each probability directly.
 
